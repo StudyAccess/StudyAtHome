@@ -811,7 +811,7 @@
                   <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
                     <div>
                       <h3 class="text-sm font-bold">Gesture Speed Configuration</h3>
-                      <p class="text-xs muted">Bound to Two-Finger Vertical Swipe (preservesPitch = false above 2.5x).</p>
+                      <p class="text-xs muted">Bound to Two-Finger Vertical Swipe (pitch preservation stays enabled at all speeds where supported).</p>
                     </div>
                     <button id="saResetSpeedGestureBtn" type="button" class="btn text-xs !min-h-8 !py-1 !px-2.5">Reset to Default</button>
                   </div>
@@ -2409,7 +2409,7 @@
       $('#aspectBtn').textContent=mode.name;
     }
 
-    /* ===== High-Speed Anti-Lag Optimization (preservesPitch = false above 2.5x) ===== */
+    /* ===== Playback Speed ===== */
     function setSpeed(value) {
       const minS = prefs.gestureSpeedMin || 0.5;
       const maxS = prefs.gestureSpeedMax || 6.0;
@@ -2419,10 +2419,9 @@
       try {
         video.defaultPlaybackRate = value;
         video.playbackRate = value;
-        const preserve = value <= 2.5;
-        if ('preservesPitch' in video) video.preservesPitch = preserve;
-        if ('mozPreservesPitch' in video) video.mozPreservesPitch = preserve;
-        if ('webkitPreservesPitch' in video) video.webkitPreservesPitch = preserve;
+        if ('preservesPitch' in video) video.preservesPitch = true;
+        if ('mozPreservesPitch' in video) video.mozPreservesPitch = true;
+        if ('webkitPreservesPitch' in video) video.webkitPreservesPitch = true;
       } catch {}
       const label = (value % 1 ? value.toFixed(2).replace(/0$/,'') : value) + 'x';
       const btn = $('#speedBtn'); if (btn) btn.textContent = label;
