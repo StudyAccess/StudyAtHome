@@ -259,9 +259,6 @@
       aspect-ratio:auto !important;
       flex:1 !important;
     }
-    .player-shell.sa-landscape-fs .video-stage video {
-      object-fit:contain !important;
-    }
     .player-shell.sa-landscape-fs .player-meta {
       display:none !important;
     }
@@ -288,9 +285,6 @@
       height:100% !important;
       aspect-ratio:auto !important;
       flex:1 !important;
-    }
-    .player-shell.sa-landscape-css .video-stage video {
-      object-fit:contain !important;
     }
     .player-shell.sa-landscape-css .player-meta {
       display:none !important;
@@ -804,7 +798,7 @@
               <section class="setting-section">
                 <h2 class="text-lg mb-0.5">Playback defaults</h2><p class="text-xs muted mb-3">Preferences are kept in this browser.</p>
                 <div class="grid sm:grid-cols-3 gap-2.5">
-                  <label><span class="label">Default ratio</span><select id="defaultAspect" class="field !min-h-10"><option>Fit</option><option>Crop</option><option>Stretch</option><option>Aspect</option></select></label>
+                  <label><span class="label">Default ratio</span><select id="defaultAspect" class="field !min-h-10"><option>Fit</option><option>Crop</option><option>Stretch</option></select></label>
                   <label><span class="label">Default speed</span><select id="defaultSpeed" class="field !min-h-10"><option value="0.75">0.75x</option><option value="1" selected>1.00x</option><option value="1.25">1.25x</option><option value="1.5">1.50x</option><option value="2">2.00x</option></select></label>
                   <label><span class="label">Default quality</span><select id="defaultQuality" class="field !min-h-10"><option value="144">144p</option><option value="240">240p</option><option value="360">360p</option><option value="480">480p</option><option value="720" selected>720p</option><option value="1080">1080p</option></select></label>
                 </div>
@@ -1097,6 +1091,7 @@
       securityCode:'1234'
     });
     if (!prefs.quality || +prefs.quality <= 0) prefs.quality = 720;
+    if (!['Fit', 'Crop', 'Stretch'].includes(prefs.aspect)) prefs.aspect = 'Fit';
     prefs.uiscale ??= 1;
     prefs.baseIconScale = Math.max(50, Math.min(250, parseFloat(prefs.baseIconScale) || 100));
     prefs.swipeSeekSeconds = Math.max(15, Math.min(600, parseFloat(prefs.swipeSeekSeconds) || 120));
@@ -1149,8 +1144,8 @@
     let aspectIndex = 0;
     const aspects = [
       { name:'Fit', fit:'contain', ratio:'source' },
-      { name:'Crop', fit:'cover', ratio:'screen' },
-      { name:'Stretch', fit:'fill', ratio:'screen' },
+      { name:'Crop', fit:'cover', ratio:'16/9' },
+      { name:'Stretch', fit:'fill', ratio:'16/9' },
     ];
 
     function stepSpeed(dir) {
@@ -2404,8 +2399,11 @@
     function cycleAspect() { aspectIndex = (aspectIndex+1)%aspects.length; applyAspect(aspects[aspectIndex].name); }
     function applyAspect(name) {
       const index = Math.max(0,aspects.findIndex(x => x.name === name)); aspectIndex=index;
-      const mode=aspects[index], ratio=mode.ratio === 'source' && video.videoWidth ? `${video.videoWidth}/${video.videoHeight}` : (mode.ratio === 'source' ? '16/9' : mode.ratio);
-      video.style.objectFit=mode.fit; $('#videoStage').style.aspectRatio=ratio; $('#aspectBtn').textContent=mode.name;
+      const mode=aspects[index];
+      const sourceRatio = video.videoWidth > 0 && video.videoHeight > 0 ? `${video.videoWidth}/${video.videoHeight}` : '16/9';
+      video.style.objectFit=mode.fit;
+      $('#videoStage').style.aspectRatio=mode.ratio === 'source' ? sourceRatio : mode.ratio;
+      $('#aspectBtn').textContent=mode.name;
     }
 
     /* ===== High-Speed Anti-Lag Optimization (preservesPitch = false above 2.5x) ===== */
@@ -3085,7 +3083,7 @@
       video.addEventListener('pause',updatePlayIcons);
       video.addEventListener('timeupdate',updateProgress);
       video.addEventListener('progress',updateProgress);
-      video.addEventListener('loadedmetadata',()=>{ try { video.defaultPlaybackRate = activePlaybackSpeed; video.playbackRate = activePlaybackSpeed; } catch {} if(aspects[aspectIndex].name==='Aspect')applyAspect('Aspect'); updateProgress(); });
+      video.addEventListener('loadedmetadata',()=>{ try { video.defaultPlaybackRate = activePlaybackSpeed; video.playbackRate = activePlaybackSpeed; } catch {} applyAspect(aspects[aspectIndex].name); updateProgress(); });
       video.addEventListener('ended',()=>{ if(currentItem) saSetWatched(currentItem, true, true); if(loopMode===1){video.currentTime=0;video.play();}else if(loopMode===2)movePlaylist(1); });
       $('#back15Btn').addEventListener('click',()=>seekBy(-15)); $('#forward15Btn').addEventListener('click',()=>seekBy(15)); $('#prevBtn').addEventListener('click',e=>{e.stopPropagation();movePlaylist(-1);}); $('#nextBtn').addEventListener('click',e=>{e.stopPropagation();movePlaylist(1);});
       $('#mobilePrevBtn').addEventListener('click',()=>movePlaylist(-1)); $('#mobileNextBtn').addEventListener('click',()=>movePlaylist(1));
