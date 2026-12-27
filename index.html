@@ -689,8 +689,7 @@
                       <select id="qualitySelect" class="inline-select" title="Video Quality" aria-label="Video Quality"><option value="144">144p</option><option value="240">240p</option><option value="360">360p</option><option value="480">480p</option><option value="720" selected>720p</option><option value="1080">1080p</option><option value="-1">Auto</option></select>
                       <button id="playlistBtn" class="icon-btn" title="Playlist" aria-label="Open playlist"><i data-lucide="list-video" class="w-5 h-5"></i></button>
                       <button id="pipBtn" class="icon-btn" title="Picture in picture"><i data-lucide="picture-in-picture-2" class="w-5 h-5"></i></button>
-                      <button id="saRotateBtn" class="icon-btn" title="Toggle landscape orientation" aria-label="Toggle landscape orientation"><i data-lucide="rotate-cw-square" class="w-5 h-5"></i></button>
-                      <button id="fullscreenBtn" class="icon-btn" title="Full screen"><i data-lucide="maximize" class="w-5 h-5"></i></button>
+                      <button id="saRotateBtn" class="icon-btn" title="Toggle full screen and landscape orientation" aria-label="Toggle full screen and landscape orientation"><i data-lucide="maximize" class="w-5 h-5"></i></button>
                     </div>
                   </div>
                 </div>
@@ -2443,6 +2442,7 @@
         let locked = false;
         try {
           if (shell.requestFullscreen) await shell.requestFullscreen();
+          else if (video.webkitEnterFullscreen) video.webkitEnterFullscreen();
           if (screen.orientation && screen.orientation.lock) {
             await screen.orientation.lock('landscape');
             locked = true;
@@ -3140,8 +3140,6 @@
       video.addEventListener('webkitendfullscreen', () => {
         if (saLandscapeMode) saDisableLandscape();
       });
-      $('#fullscreenBtn').addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if($('#playerShell').requestFullscreen)await $('#playerShell').requestFullscreen();else if(video.webkitEnterFullscreen)video.webkitEnterFullscreen();else throw new Error();}catch{toast('Full screen is unavailable.','info');}});
-
       /* ===== Single-finger gestures + Configurable Horizontal Swipe Seek ===== */
       let gesture=null,tapCount=0,tapZone=null,tapTimer;
       const gestureZone=$('#gestureZone');
@@ -3230,7 +3228,7 @@
           if(e.code==='Space'){e.preventDefault();togglePlay();}
           if(e.key==='ArrowLeft')seekBy(-10);
           if(e.key==='ArrowRight')seekBy(10);
-          if(e.key==='f')$('#fullscreenBtn').click();
+          if(e.key==='f')$('#saRotateBtn').click();
         }
         if(e.key==='Escape'){$$('.modal-backdrop.open').forEach(m=>{if(m.id==='pdfModal')closePdf();else m.classList.remove('open');});}
       });
