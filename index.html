@@ -121,7 +121,7 @@
     .player-shade { position:absolute; inset:0; pointer-events:none; background:linear-gradient(to bottom,rgba(0,0,0,.55),transparent 28%,transparent 62%,rgba(0,0,0,.82)); opacity:1; transition:opacity .25s ease; }
     .player-ui { position:absolute; inset:0; color:white; display:flex; flex-direction:column; justify-content:space-between; padding:clamp(.55rem,1.8vw,1.1rem); transform-origin:bottom center; transition:opacity .25s ease,transform .25s ease; box-sizing:border-box; max-width:100%; overflow:hidden; }
     .player-shell.controls-off .player-ui,.player-shell.controls-off .player-shade { opacity:0; pointer-events:none; }
-    .player-top { display:flex; justify-content:space-between; align-items:flex-start; gap:.65rem; flex-wrap:wrap; max-width:100%; }
+    .player-top { display:flex; justify-content:space-between; align-items:flex-start; gap:.45rem .65rem; flex-wrap:wrap; max-width:100%; }
     .gesture-zone {
       position:absolute;
       z-index:1;
@@ -143,7 +143,11 @@
     .player-bottom button,.player-bottom input,.player-bottom select,
     .player-bottom .speed-menu-wrap,.player-bottom .ui-wrap { pointer-events:auto; }
 
-    .player-title { font-size:clamp(.85rem,2vw,1.05rem); font-weight:800; text-shadow:0 1px 8px #000; max-width:65%; }
+    .player-title { flex:1 1 220px; min-width:min(100%,220px); font-size:clamp(.85rem,2vw,1.05rem); font-weight:800; text-shadow:0 1px 8px #000; overflow:hidden; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; line-clamp:2; }
+    #playerTopControls { display:flex; flex:0 0 auto; flex-wrap:nowrap; align-items:center; gap:.35rem; }
+    #playerTopControls #proxyBadgeBtn,
+    #playerTopControls #aspectBtn { min-height:32.4px !important; height:32.4px; padding-inline:.675rem !important; font-size:.675rem !important; }
+    #playerTopControls #proxyBadgeBtn svg { width:10.8px; height:10.8px; }
     .dark-control { background:rgba(8,10,9,.56); border:1px solid rgba(255,255,255,.2); color:#fff; backdrop-filter:blur(12px); }
     .center-controls { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); display:flex; align-items:center; gap:calc(.55rem * var(--uiscale,1)); }
     .center-controls .icon-btn { width:calc(58px * var(--uiscale,1)); height:calc(58px * var(--uiscale,1)); }
@@ -608,7 +612,7 @@
                 </aside>
                 <div class="player-top">
                   <div id="playerTitle" class="player-title">No video selected</div>
-                  <div class="flex gap-1.5 items-center">
+                  <div id="playerTopControls">
                     <div id="proxyWrap" class="ui-wrap">
                       <button id="proxyBadgeBtn" type="button" class="btn dark-control text-xs !min-h-9 !px-2.5" title="Active playback proxy (click to switch or reorder)">
                         <i data-lucide="shield-check" class="w-3 h-3" style="color:var(--accent)"></i>
@@ -828,7 +832,7 @@
                   </label>
                   <label>
                     <span class="label">Full-Width Swipe Seek (s)</span>
-                    <input id="saSwipeSeekSecondsInput" type="number" step="10" min="15" max="600" class="field !min-h-10" value="120">
+                    <input id="saSwipeSeekSecondsInput" type="number" step="10" min="15" max="3600" class="field !min-h-10" value="120">
                     <span class="text-[11px] muted block mt-1">Seconds scrubbed on a 100% edge-to-edge horizontal swipe.</span>
                   </label>
                 </div>
@@ -1094,7 +1098,7 @@
     if (!['Fit', 'Crop', 'Stretch'].includes(prefs.aspect)) prefs.aspect = 'Fit';
     prefs.uiscale ??= 1;
     prefs.baseIconScale = Math.max(50, Math.min(250, parseFloat(prefs.baseIconScale) || 100));
-    prefs.swipeSeekSeconds = Math.max(15, Math.min(600, parseFloat(prefs.swipeSeekSeconds) || 120));
+    prefs.swipeSeekSeconds = Math.max(15, Math.min(3600, parseFloat(prefs.swipeSeekSeconds) || 120));
     prefs.gestureSpeedMin = Math.max(0.1, Math.min(5, parseFloat(prefs.gestureSpeedMin) || 0.5));
     prefs.gestureSpeedMax = Math.max(prefs.gestureSpeedMin + 0.1, Math.min(16, parseFloat(prefs.gestureSpeedMax) || 6.0));
     prefs.gestureSpeedStep = Math.max(0.01, Math.min(1, parseFloat(prefs.gestureSpeedStep) || 0.05));
@@ -3380,7 +3384,7 @@
         applyUiScale(prefs.uiscale, true);
       });
       $('#saSwipeSeekSecondsInput')?.addEventListener('change', e => {
-        prefs.swipeSeekSeconds = Math.max(15, Math.min(600, parseFloat(e.target.value) || 120));
+        prefs.swipeSeekSeconds = Math.max(15, Math.min(3600, parseFloat(e.target.value) || 120));
         e.target.value = prefs.swipeSeekSeconds; saveState();
       });
 
