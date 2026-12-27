@@ -2429,6 +2429,11 @@
     }
 
     /* ===== Synchronized Screen Orientation Toggle (with CSS 90deg fallback) ===== */
+    function saDisableLandscape() {
+      saLandscapeMode = false;
+      $('#playerShell').classList.remove('sa-landscape-fs', 'sa-landscape-css');
+      try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch {}
+    }
     async function saToggleLandscape() {
       const shell = $('#playerShell');
       if (!saLandscapeMode) {
@@ -2449,9 +2454,7 @@
           shell.classList.remove('sa-landscape-fs');
         }
       } else {
-        saLandscapeMode = false;
-        shell.classList.remove('sa-landscape-fs', 'sa-landscape-css');
-        try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch {}
+        saDisableLandscape();
         try { if (document.fullscreenElement) await document.exitFullscreen(); } catch {}
       }
     }
@@ -3129,6 +3132,12 @@
       $('#uiScale').addEventListener('change',e=>applyUiScale(e.target.value,true));
       $('#pipBtn').addEventListener('click',async()=>{try{if(document.pictureInPictureElement)await document.exitPictureInPicture();else if(video.requestPictureInPicture)await video.requestPictureInPicture();else if(video.webkitSetPresentationMode)video.webkitSetPresentationMode('picture-in-picture');else throw new Error();}catch{toast('Picture in picture is unavailable.','info');}});
       $('#saRotateBtn')?.addEventListener('click', e => { e.stopPropagation(); saToggleLandscape(); });
+      document.addEventListener('fullscreenchange', () => {
+        if (saLandscapeMode && document.fullscreenElement !== $('#playerShell')) saDisableLandscape();
+      });
+      video.addEventListener('webkitendfullscreen', () => {
+        if (saLandscapeMode) saDisableLandscape();
+      });
       $('#fullscreenBtn').addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if($('#playerShell').requestFullscreen)await $('#playerShell').requestFullscreen();else if(video.webkitEnterFullscreen)video.webkitEnterFullscreen();else throw new Error();}catch{toast('Full screen is unavailable.','info');}});
 
       /* ===== Single-finger gestures + Configurable Horizontal Swipe Seek ===== */
@@ -3149,6 +3158,7 @@
         const maxSeek = parseFloat(prefs.swipeSeekSeconds) || 120;
         if(Math.abs(dx)>Math.abs(dy)){
           const delta=(dx/rect.width)*maxSeek;
+          if (video.duration) video.currentTime=Math.max(0,Math.min(video.duration,gesture.time+delta));
           showGesture(`${delta>=0?'+':''}${Math.round(delta)}s`);
         }else if(gesture.half==='volume'){
           video.volume=Math.max(0,Math.min(1,gesture.volume-dy/rect.height));
