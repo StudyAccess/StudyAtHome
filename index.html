@@ -145,9 +145,7 @@
 
     .player-title { flex:1 1 220px; min-width:min(100%,220px); font-size:clamp(.85rem,2vw,1.05rem); font-weight:800; text-shadow:0 1px 8px #000; overflow:hidden; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; line-clamp:2; }
     #playerTopControls { display:flex; flex:0 0 auto; flex-wrap:nowrap; align-items:center; gap:.35rem; }
-    #playerTopControls #proxyBadgeBtn,
     #playerTopControls #aspectBtn { min-height:32.4px !important; height:32.4px; padding-inline:.675rem !important; font-size:.675rem !important; }
-    #playerTopControls #proxyBadgeBtn svg { width:10.8px; height:10.8px; }
     .dark-control { background:rgba(8,10,9,.56); border:1px solid rgba(255,255,255,.2); color:#fff; backdrop-filter:blur(12px); }
     .center-controls { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); display:flex; align-items:center; gap:calc(.55rem * var(--uiscale,1)); }
     .center-controls .icon-btn { width:calc(58px * var(--uiscale,1)); height:calc(58px * var(--uiscale,1)); }
@@ -221,6 +219,9 @@
     .ui-wrap { position:relative; display:flex; }
     .ui-pop { position:absolute; top:calc(100% + 8px); right:0; width:220px; padding:.75rem .85rem; border-radius:14px; display:none; z-index:20; }
     .ui-wrap.open .ui-pop { display:block; animation:rise .2s ease both; }
+    .player-more-menu { position:absolute; top:calc(100% + 8px); right:0; width:min(300px,calc(100vw - 32px)); max-height:min(65vh,500px); overflow-y:auto; padding:.75rem; border-radius:14px; display:none; z-index:30; }
+    .player-more-wrap.open .player-more-menu { display:grid; gap:.75rem; animation:rise .2s ease both; }
+    .player-more-section + .player-more-section { border-top:1px solid rgba(255,255,255,.18); padding-top:.7rem; }
     .ui-range { width:100%; accent-color:var(--accent); }
     .speed-stepper { display:flex; align-items:center; gap:calc(.04rem * var(--uiscale,1)); flex:0 0 auto; }
     .speed-stepper .icon-btn { width:calc(36px * var(--uiscale,1)); height:calc(36px * var(--uiscale,1)); }
@@ -236,6 +237,7 @@
     button.q-badge:hover { background:rgba(255,255,255,.24); }
     #loopBtn { border:1px solid transparent; }
     #loopBtn.loop-on { background:var(--accent); border-color:transparent; color:#111; }
+    #loopBtn.loop-once { background:rgba(255,255,255,.18); border-color:rgba(255,255,255,.3); color:#fff; }
     #playerUi { --uiscale:1; }
     #playerUi .center-controls .icon-btn svg { width:calc(34px * var(--uiscale,1)); height:calc(34px * var(--uiscale,1)); }
     #playerUi #playBtn svg { width:calc(42px * var(--uiscale,1)); height:calc(42px * var(--uiscale,1)); }
@@ -613,30 +615,30 @@
                 <div class="player-top">
                   <div id="playerTitle" class="player-title">No video selected</div>
                   <div id="playerTopControls">
-                    <div id="proxyWrap" class="ui-wrap">
-                      <button id="proxyBadgeBtn" type="button" class="btn dark-control text-xs !min-h-9 !px-2.5" title="Active playback proxy (click to switch or reorder)">
-                        <i data-lucide="shield-check" class="w-3 h-3" style="color:var(--accent)"></i>
-                        <span id="activeProxyBadge">Direct</span>
-                      </button>
-                      <div class="ui-pop dark-control !w-72">
-                        <div class="flex items-center justify-between text-xs mb-2">
-                          <span>Proxy priority order</span>
-                          <span id="proxyPopStatus" class="opacity-75">Active: Direct</span>
-                        </div>
-                        <p class="text-[11px] opacity-70 mb-2">Click a proxy to use it now, or use ↑ / ↓ to arrange which proxy is tried 1st, 2nd, 3rd…</p>
-                        <div id="playerProxyOrderList" class="grid gap-1 max-h-56 overflow-y-auto"></div>
-                      </div>
-                    </div>
                     <button id="aspectBtn" class="btn dark-control text-xs !min-h-9 !px-3" title="Change screen ratio">Fit</button>
-                    <div id="uiWrap" class="ui-wrap">
-                      <button id="uiScaleBtn" class="icon-btn dark-control !w-10 !h-10" title="Interface size" aria-label="Interface size"><i data-lucide="scaling" class="w-4 h-4"></i></button>
-                      <div class="ui-pop dark-control">
-                        <div class="flex justify-between text-xs mb-2"><span>UI size</span><strong id="uiScaleValue">100%</strong></div>
-                        <input id="uiScale" class="ui-range" type="range" min="0.7" max="1.4" step="0.05" value="1" title="Player icon size" aria-label="Player icon size">
-                        <p id="saBaseScaleNote" class="text-[10px] opacity-70 mt-1">Relative to Base Scale: 100%</p>
+                    <button id="screenshotBtn" class="icon-btn dark-control !w-10 !h-10" title="Capture video screenshot" aria-label="Capture video screenshot"><i data-lucide="camera" class="w-4 h-4"></i></button>
+                    <button id="playlistBtn" class="icon-btn dark-control !w-10 !h-10" title="Playlist" aria-label="Open playlist"><i data-lucide="list-video" class="w-4 h-4"></i></button>
+                    <div id="playerMoreWrap" class="ui-wrap player-more-wrap">
+                      <button id="moreBtn" class="icon-btn dark-control !w-10 !h-10" title="More player controls" aria-label="More player controls" aria-expanded="false" aria-controls="playerMoreMenu"><i data-lucide="ellipsis" class="w-4 h-4"></i></button>
+                      <div id="playerMoreMenu" class="player-more-menu dark-control">
+                        <section class="player-more-section">
+                          <button id="lockBtn" class="btn dark-control w-full justify-start"><i data-lucide="lock" class="w-4 h-4"></i><span>Lock player</span></button>
+                        </section>
+                        <section class="player-more-section">
+                          <div class="flex justify-between text-xs mb-2"><span>Interface size</span><strong id="uiScaleValue">100%</strong></div>
+                          <input id="uiScale" class="ui-range" type="range" min="0.7" max="1.4" step="0.05" value="1" title="Player icon size" aria-label="Player icon size">
+                          <p id="saBaseScaleNote" class="text-[10px] opacity-70 mt-1">Relative to Base Scale: 100%</p>
+                        </section>
+                        <section class="player-more-section">
+                          <div class="flex items-center justify-between text-xs mb-2">
+                            <span class="font-bold">Proxy priority order</span>
+                            <span id="proxyPopStatus" class="opacity-75">Active: Direct</span>
+                          </div>
+                          <p class="text-[11px] opacity-70 mb-2">Click a proxy to use it now, or use ↑ / ↓ to change the order tried.</p>
+                          <div id="playerProxyOrderList" class="grid gap-1 max-h-56 overflow-y-auto"></div>
+                        </section>
                       </div>
                     </div>
-                    <button id="lockBtn" class="icon-btn dark-control !w-10 !h-10" title="Lock player"><i data-lucide="unlock" class="w-4 h-4"></i></button>
                   </div>
                 </div>
                 <div id="gestureZone" class="gesture-zone" aria-label="Gesture area">
@@ -687,7 +689,6 @@
                       </div>
                       <button id="loopBtn" class="icon-btn" title="Loop: off" aria-label="Loop: off"><i data-lucide="repeat" class="w-5 h-5"></i></button>
                       <select id="qualitySelect" class="inline-select" title="Video Quality" aria-label="Video Quality"><option value="144">144p</option><option value="240">240p</option><option value="360">360p</option><option value="480">480p</option><option value="720" selected>720p</option><option value="1080">1080p</option><option value="-1">Auto</option></select>
-                      <button id="playlistBtn" class="icon-btn" title="Playlist" aria-label="Open playlist"><i data-lucide="list-video" class="w-5 h-5"></i></button>
                       <button id="pipBtn" class="icon-btn" title="Picture in picture"><i data-lucide="picture-in-picture-2" class="w-5 h-5"></i></button>
                       <button id="saRotateBtn" class="icon-btn" title="Toggle full screen and landscape orientation" aria-label="Toggle full screen and landscape orientation"><i data-lucide="maximize" class="w-5 h-5"></i></button>
                     </div>
@@ -800,10 +801,11 @@
               </section>
               <section class="setting-section">
                 <h2 class="text-lg mb-0.5">Playback defaults</h2><p class="text-xs muted mb-3">Preferences are kept in this browser.</p>
-                <div class="grid sm:grid-cols-3 gap-2.5">
+                <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
                   <label><span class="label">Default ratio</span><select id="defaultAspect" class="field !min-h-10"><option>Fit</option><option>Crop</option><option>Stretch</option></select></label>
                   <label><span class="label">Default speed</span><select id="defaultSpeed" class="field !min-h-10"><option value="0.75">0.75x</option><option value="1" selected>1.00x</option><option value="1.25">1.25x</option><option value="1.5">1.50x</option><option value="2">2.00x</option></select></label>
                   <label><span class="label">Default quality</span><select id="defaultQuality" class="field !min-h-10"><option value="144">144p</option><option value="240">240p</option><option value="360">360p</option><option value="480">480p</option><option value="720" selected>720p</option><option value="1080">1080p</option></select></label>
+                  <label><span class="label">Default loop</span><select id="defaultLoopMode" class="field !min-h-10"><option value="loop">Loop</option><option value="once">Loop once</option><option value="off">No loop</option></select></label>
                 </div>
 
                 <!-- Gesture Speed Configuration -->
@@ -1091,6 +1093,7 @@
       gestureSpeedMin:0.5,
       gestureSpeedMax:6.0,
       gestureSpeedStep:0.05,
+      defaultLoopMode:'off',
       securityCode:'1234'
     });
     if (!prefs.quality || +prefs.quality <= 0) prefs.quality = 720;
@@ -1101,6 +1104,7 @@
     prefs.gestureSpeedMin = Math.max(0.1, Math.min(5, parseFloat(prefs.gestureSpeedMin) || 0.5));
     prefs.gestureSpeedMax = Math.max(prefs.gestureSpeedMin + 0.1, Math.min(16, parseFloat(prefs.gestureSpeedMax) || 6.0));
     prefs.gestureSpeedStep = Math.max(0.01, Math.min(1, parseFloat(prefs.gestureSpeedStep) || 0.05));
+    if (!['loop', 'once', 'off'].includes(prefs.defaultLoopMode)) prefs.defaultLoopMode = 'off';
     prefs.securityCode = String(prefs.securityCode || '1234');
 
     let guestPasswordsUnlocked = false;
@@ -1143,7 +1147,8 @@
       try { localStorage.setItem(UI_STATE_KEY, JSON.stringify(state)); } catch {}
     }
     let playerLocked = false;
-    let loopMode = 0;
+    let loopMode = prefs.defaultLoopMode === 'loop' ? 1 : prefs.defaultLoopMode === 'once' ? 3 : 0;
+    let loopOnceReplayAvailable = true;
     let aspectIndex = 0;
     const aspects = [
       { name:'Fit', fit:'contain', ratio:'source' },
@@ -1997,6 +2002,9 @@
     function loadMedia(item, autoplay = true, forceProxyName = '', resumeAt = 0, overridePlaybackUrl = '') {
       if (item.type === 'pdf') return openPdf(item);
       currentItem = item;
+      loopMode = prefs.defaultLoopMode === 'loop' ? 1 : prefs.defaultLoopMode === 'once' ? 3 : 0;
+      loopOnceReplayAvailable = true;
+      renderLoop();
       setSpeed(activePlaybackSpeed);
       rememberLastWatched(item, resumeAt);
       currentTopicItems = accessibleLibrary().filter(x => x.type === 'video' && same(x.app,item.app) && same(x.batch,item.batch) && same(x.subject,item.subject) && same(x.topic,item.topic));
@@ -2094,13 +2102,15 @@
       const btn = $('#loopBtn'); if (!btn) return;
       const modes = [
         { icon:'repeat', label:'Loop: off' },
-        { icon:'repeat-1', label:'Loop: repeat one' },
-        { icon:'repeat', label:'Loop: repeat playlist' }
+        { icon:'repeat-1', label:'Loop: repeat video' },
+        { icon:'repeat', label:'Loop: repeat playlist' },
+        { icon:'repeat-1', label:'Loop once: replay this video once' }
       ];
       const m = modes[loopMode];
       btn.innerHTML = `<i data-lucide="${m.icon}" class="w-5 h-5"></i>`;
       btn.title = m.label; btn.setAttribute('aria-label', m.label);
       btn.classList.toggle('loop-on', loopMode !== 0);
+      btn.classList.toggle('loop-once', loopMode === 3);
       refreshIcons();
     }
 
@@ -2367,6 +2377,36 @@
       if (!Number.isFinite(seconds) || seconds < 0) seconds = 0;
       const h = Math.floor(seconds/3600), m = Math.floor(seconds%3600/60), s = Math.floor(seconds%60);
       return h ? `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}` : `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    }
+    async function captureVideoScreenshot() {
+      if (!currentItem) return toast('Select a video first.', 'info');
+      if (!video.videoWidth || !video.videoHeight) return toast('The video is not ready for a screenshot.', 'info');
+      try {
+        const date = new Date();
+        const dateStamp = `${date.getFullYear()}${String(date.getMonth()+1).padStart(2,'0')}${String(date.getDate()).padStart(2,'0')}`;
+        const elapsed = Math.floor(video.currentTime || 0);
+        const videoStamp = `${String(Math.floor(elapsed/3600)).padStart(2,'0')}${String(Math.floor(elapsed%3600/60)).padStart(2,'0')}${String(elapsed%60).padStart(2,'0')}`;
+        const canvas = document.createElement('canvas');
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        const context = canvas.getContext('2d');
+        if (!context) throw new Error('Canvas is unavailable.');
+        context.drawImage(video, 0, 0, canvas.width, canvas.height);
+        const blob = await new Promise((resolve, reject) => {
+          canvas.toBlob(result => result ? resolve(result) : reject(new Error('Screenshot encoding failed.')), 'image/png');
+        });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `${dateStamp}_${saSanitizeFilename(currentItem.title)}_${videoStamp}.png`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        toast('Video screenshot saved.', 'camera');
+      } catch {
+        toast('Screenshot could not be captured. The video source may block canvas access.', 'circle-alert');
+      }
     }
     let lastProgressSaveAt = 0;
     function updateProgress() {
@@ -2994,6 +3034,7 @@
     function renderSettings() {
       $('#storageSummary').textContent=`${library.length} files and ${users.filter(u=>u.role==='guest').length} guest accounts stored in this browser.`;
       $('#defaultAspect').value=prefs.aspect; $('#defaultSpeed').value=String(prefs.speed); $('#defaultQuality').value=String(prefs.quality || 720);
+      $('#defaultLoopMode').value = prefs.defaultLoopMode;
       if ($('#saMinSpeedInput')) $('#saMinSpeedInput').value = prefs.gestureSpeedMin;
       if ($('#saMaxSpeedInput')) $('#saMaxSpeedInput').value = prefs.gestureSpeedMax;
       if ($('#saSpeedStepInput')) $('#saSpeedStepInput').value = prefs.gestureSpeedStep;
@@ -3094,7 +3135,15 @@
       video.addEventListener('timeupdate',updateProgress);
       video.addEventListener('progress',updateProgress);
       video.addEventListener('loadedmetadata',()=>{ try { video.defaultPlaybackRate = activePlaybackSpeed; video.playbackRate = activePlaybackSpeed; } catch {} applyAspect(aspects[aspectIndex].name); updateProgress(); });
-      video.addEventListener('ended',()=>{ if(currentItem) saSetWatched(currentItem, true, true); if(loopMode===1){video.currentTime=0;video.play();}else if(loopMode===2)movePlaylist(1); });
+      video.addEventListener('ended',()=>{
+        if(currentItem) saSetWatched(currentItem, true, true);
+        if(loopMode===1){video.currentTime=0;video.play();}
+        else if(loopMode===2)movePlaylist(1);
+        else if(loopMode===3){
+          if(loopOnceReplayAvailable){loopOnceReplayAvailable=false;video.currentTime=0;video.play();}
+          else{loopMode=0;renderLoop();}
+        }
+      });
       $('#back15Btn').addEventListener('click',()=>seekBy(-15)); $('#forward15Btn').addEventListener('click',()=>seekBy(15)); $('#prevBtn').addEventListener('click',e=>{e.stopPropagation();movePlaylist(-1);}); $('#nextBtn').addEventListener('click',e=>{e.stopPropagation();movePlaylist(1);});
       $('#mobilePrevBtn').addEventListener('click',()=>movePlaylist(-1)); $('#mobileNextBtn').addEventListener('click',()=>movePlaylist(1));
       $('#muteBtn').addEventListener('click',()=>{video.muted=!video.muted;$('#muteBtn').innerHTML=`<i data-lucide="${video.muted?'volume-x':'volume-2'}" class="w-5 h-5"></i>`;refreshIcons();});
@@ -3120,9 +3169,16 @@
       window.addEventListener('touchend', () => { if (knobDragging) { knobDragging = false; timelineKnob.classList.remove('dragging'); } });
 
       $('#aspectBtn').addEventListener('click',e=>{e.stopPropagation();cycleAspect();});
-      $('#lockBtn').addEventListener('click',e=>{e.stopPropagation();playerLocked=true;$('#playerShell').classList.add('locked','controls-off');});
+      $('#screenshotBtn').addEventListener('click',e=>{e.stopPropagation();captureVideoScreenshot();});
+      $('#moreBtn').addEventListener('click',e=>{
+        e.stopPropagation();
+        const open=$('#playerMoreWrap').classList.toggle('open');
+        e.currentTarget.setAttribute('aria-expanded',String(open));
+        if(open)renderProxyOrderLists();
+      });
+      $('#lockBtn').addEventListener('click',e=>{e.stopPropagation();$('#playerMoreWrap').classList.remove('open');$('#moreBtn').setAttribute('aria-expanded','false');playerLocked=true;$('#playerShell').classList.add('locked','controls-off');});
       $('#lockedUnlock').addEventListener('click',e=>{e.stopPropagation();playerLocked=false;$('#playerShell').classList.remove('locked','controls-off');});
-      $('#loopBtn').addEventListener('click',e=>{e.stopPropagation();loopMode=(loopMode+1)%3;renderLoop();});
+      $('#loopBtn').addEventListener('click',e=>{e.stopPropagation();loopMode=(loopMode+1)%4;if(loopMode===3)loopOnceReplayAvailable=true;renderLoop();});
       $('#playlistBtn').addEventListener('click',e=>{e.stopPropagation();$('#playerShell').classList.contains('playlist-open')?closePlaylist():openPlaylist();});
       $('#closePlaylistBtn').addEventListener('click',e=>{e.stopPropagation();closePlaylist();});
       $('#openFolderBtn').addEventListener('click',e=>{e.stopPropagation();const items=folderSiblingItems();renderPlaylist(items,[currentItem?.app,currentItem?.batch,currentItem?.subject].filter(Boolean).join(' / '));});
@@ -3132,10 +3188,8 @@
       $('#speedPlus').addEventListener('click',e=>{e.stopPropagation();stepSpeed(1);});
       $('#speedBtn').addEventListener('click',e=>{e.stopPropagation();$('#speedMenuWrap')?.classList.toggle('open');});
       $$('[data-speed-preset]').forEach(opt=>opt.addEventListener('click',e=>{e.stopPropagation();setSpeed(parseFloat(opt.dataset.speedPreset));$('#speedMenuWrap')?.classList.remove('open');}));
-      document.addEventListener('click',e=>{if(!e.target.closest('#uiWrap'))$('#uiWrap').classList.remove('open');if(!e.target.closest('#speedMenuWrap'))$('#speedMenuWrap')?.classList.remove('open');if(!e.target.closest('#proxyWrap'))$('#proxyWrap')?.classList.remove('open');});
-      $('#proxyBadgeBtn')?.addEventListener('click',e=>{e.stopPropagation();renderProxyOrderLists();$('#proxyWrap')?.classList.toggle('open');});
+      document.addEventListener('click',e=>{if(!e.target.closest('#playerMoreWrap')){$('#playerMoreWrap').classList.remove('open');$('#moreBtn').setAttribute('aria-expanded','false');}if(!e.target.closest('#speedMenuWrap'))$('#speedMenuWrap')?.classList.remove('open');});
       $('#resetProxyOrderBtn')?.addEventListener('click',resetProxyOrder);
-      $('#uiScaleBtn').addEventListener('click',e=>{e.stopPropagation();$('#uiWrap').classList.toggle('open');});
       $('#uiScale').addEventListener('input',e=>applyUiScale(e.target.value,false));
       $('#uiScale').addEventListener('change',e=>applyUiScale(e.target.value,true));
       $('#pipBtn').addEventListener('click',async()=>{try{if(document.pictureInPictureElement)await document.exitPictureInPicture();else if(video.requestPictureInPicture)await video.requestPictureInPicture();else if(video.webkitSetPresentationMode)video.webkitSetPresentationMode('picture-in-picture');else throw new Error();}catch{toast('Picture in picture is unavailable.','info');}});
@@ -3358,6 +3412,7 @@
       $('#defaultAspect').addEventListener('change',e=>{prefs.aspect=e.target.value;applyAspect(prefs.aspect);saveState();});
       $('#defaultSpeed').addEventListener('change',e=>{prefs.speed=+e.target.value;setSpeed(prefs.speed);saveState();});
       $('#defaultQuality').addEventListener('change',e=>{prefs.quality=+e.target.value;populateQuality();saveState();});
+      $('#defaultLoopMode').addEventListener('change',e=>{prefs.defaultLoopMode=e.target.value;saveState();});
 
       /* ===== Gesture Speed, Base Icon Scale, Swipe Seek Sensitivity Listeners ===== */
       $('#saMinSpeedInput')?.addEventListener('change', e => {
