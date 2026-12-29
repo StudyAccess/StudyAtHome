@@ -222,13 +222,16 @@
     .ui-pop { position:absolute; top:calc(100% + 8px); right:0; width:220px; padding:.75rem .85rem; border-radius:14px; display:none; z-index:20; }
     .ui-wrap.open .ui-pop { display:block; animation:rise .2s ease both; }
     .player-top,#playerMoreWrap { position:static; }
-    .player-more-menu { position:absolute; top:calc(var(--player-ui-padding) + 48px); right:var(--player-ui-padding); bottom:calc(var(--player-ui-padding) + var(--player-controls-row-height) + var(--player-controls-gap) + 11px); width:min(189px,calc(63vw - 20.16px)); overflow-y:auto; padding:.75rem; border-radius:14px; display:none; z-index:30; }
-    .player-more-wrap.open .player-more-menu { display:grid; align-content:start; gap:.75rem; animation:player-menu-rise .2s ease both; }
+    .player-more-menu { position:absolute; top:calc(var(--player-ui-padding) + 48px); right:var(--player-ui-padding); bottom:calc(var(--player-ui-padding) + var(--player-controls-row-height) + var(--player-controls-gap) + 11px); width:min(189px,calc(63vw - 20.16px)); overflow-x:auto; overflow-y:hidden; padding:.75rem; border-radius:14px; display:none; z-index:30; scrollbar-width:thin; }
+    .player-more-wrap.open .player-more-menu { display:flex; align-items:stretch; gap:.75rem; animation:player-menu-rise .2s ease both; }
     @keyframes player-menu-rise {
       from { opacity:0; translate:0 18px; }
       to { opacity:1; translate:0 0; }
     }
-    .player-more-section + .player-more-section { border-top:1px solid rgba(255,255,255,.18); padding-top:.7rem; }
+    .player-more-section { flex:0 0 100%; min-width:0; }
+    .player-more-section + .player-more-section { border-left:1px solid rgba(255,255,255,.18); padding-left:.7rem; }
+    .player-proxy-strip { display:flex; gap:.25rem; overflow-x:auto; overflow-y:hidden; scrollbar-width:thin; }
+    .player-proxy-strip > div { flex:0 0 100%; min-width:0; }
     .ui-range { width:100%; accent-color:var(--accent); }
     .speed-stepper { display:flex; align-items:center; gap:calc(.04rem * var(--uiscale,1)); flex:0 0 auto; }
     .speed-stepper .icon-btn { width:calc(36px * var(--uiscale,1)); height:calc(36px * var(--uiscale,1)); }
@@ -509,7 +512,10 @@
       .media-columns { gap:1.5rem; }
       .login-panel { padding-left:1.25rem; padding-right:1.25rem; }
     }
-    @media (orientation:portrait) { #timeReadout { display:none; } }
+    @media (orientation:portrait) {
+      #playerUi.hide-portrait-time #timeReadout { display:none; }
+      #playerUi:not(.hide-portrait-time) #timeReadout { display:inline; }
+    }
     @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms!important; animation-iteration-count:1!important; scroll-behavior:auto!important; transition-duration:.01ms!important; } }
     .video-stage iframe.external-player-frame { position:absolute; inset:0; width:100%; height:100%; border:0; background:#000; z-index:2; }
     .player-shell.iframe-mode .center-controls,
@@ -647,7 +653,7 @@
                             <span id="proxyPopStatus" class="opacity-75">Active: Direct</span>
                           </div>
                           <p class="text-[11px] opacity-70 mb-2">Click a proxy to use it now, or use ↑ / ↓ to change the order tried.</p>
-                          <div id="playerProxyOrderList" class="grid gap-1 max-h-56 overflow-y-auto"></div>
+                          <div id="playerProxyOrderList" class="player-proxy-strip"></div>
                         </section>
                       </div>
                     </div>
@@ -818,6 +824,7 @@
                   <label><span class="label">Default quality</span><select id="defaultQuality" class="field !min-h-10"><option value="144">144p</option><option value="240">240p</option><option value="360">360p</option><option value="480">480p</option><option value="720" selected>720p</option><option value="1080">1080p</option></select></label>
                   <label><span class="label">Default loop</span><select id="defaultLoopMode" class="field !min-h-10"><option value="loop">Loop</option><option value="once">Loop once</option><option value="off">No loop</option></select></label>
                 </div>
+                <label class="flex items-center gap-2 mt-3 text-sm cursor-pointer"><input id="showPortraitTime" type="checkbox" class="w-4 h-4 accent-[var(--accent)]"><span>Show video timing in portrait orientation</span></label>
 
                 <!-- Gesture Speed Configuration -->
                 <div class="mt-4 pt-3.5 border-t hairline">
@@ -1105,8 +1112,10 @@
       gestureSpeedMax:6.0,
       gestureSpeedStep:0.05,
       defaultLoopMode:'off',
+      showPortraitTime:true,
       securityCode:'1234'
     });
+    prefs.showPortraitTime = prefs.showPortraitTime !== false;
     if (!prefs.quality || +prefs.quality <= 0) prefs.quality = 720;
     if (!['Fit', 'Crop', 'Stretch'].includes(prefs.aspect)) prefs.aspect = 'Fit';
     prefs.uiscale ??= 1;
@@ -3046,6 +3055,8 @@
       $('#storageSummary').textContent=`${library.length} files and ${users.filter(u=>u.role==='guest').length} guest accounts stored in this browser.`;
       $('#defaultAspect').value=prefs.aspect; $('#defaultSpeed').value=String(prefs.speed); $('#defaultQuality').value=String(prefs.quality || 720);
       $('#defaultLoopMode').value = prefs.defaultLoopMode;
+      $('#showPortraitTime').checked = prefs.showPortraitTime;
+      $('#playerUi').classList.toggle('hide-portrait-time', !prefs.showPortraitTime);
       if ($('#saMinSpeedInput')) $('#saMinSpeedInput').value = prefs.gestureSpeedMin;
       if ($('#saMaxSpeedInput')) $('#saMaxSpeedInput').value = prefs.gestureSpeedMax;
       if ($('#saSpeedStepInput')) $('#saSpeedStepInput').value = prefs.gestureSpeedStep;
@@ -3428,6 +3439,11 @@
       $('#defaultSpeed').addEventListener('change',e=>{prefs.speed=+e.target.value;setSpeed(prefs.speed);saveState();});
       $('#defaultQuality').addEventListener('change',e=>{prefs.quality=+e.target.value;populateQuality();saveState();});
       $('#defaultLoopMode').addEventListener('change',e=>{prefs.defaultLoopMode=e.target.value;saveState();});
+      $('#showPortraitTime').addEventListener('change',e=>{
+        prefs.showPortraitTime=e.target.checked;
+        $('#playerUi').classList.toggle('hide-portrait-time', !prefs.showPortraitTime);
+        saveState();
+      });
 
       /* ===== Gesture Speed, Base Icon Scale, Swipe Seek Sensitivity Listeners ===== */
       $('#saMinSpeedInput')?.addEventListener('change', e => {
