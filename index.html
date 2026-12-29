@@ -2174,12 +2174,19 @@
           const unscaled = page.getViewport({ scale: 1 });
           const scale = targetWidth / unscaled.width;
           const viewport = page.getViewport({ scale });
+          const outputScale = window.devicePixelRatio || 1;
           const canvas = document.createElement('canvas');
           canvas.className = 'sa-pdf-canvas-page';
-          canvas.width = viewport.width;
-          canvas.height = viewport.height;
+          canvas.width = Math.ceil(viewport.width * outputScale);
+          canvas.height = Math.ceil(viewport.height * outputScale);
+          canvas.style.width = `${viewport.width}px`;
+          canvas.style.height = `${viewport.height}px`;
           container.appendChild(canvas);
-          await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+          await page.render({
+            canvasContext: canvas.getContext('2d'),
+            viewport,
+            transform: [outputScale, 0, 0, outputScale, 0, 0]
+          }).promise;
         }
       } catch {
         // Fallback to iframe inside the same 90vw x 90vh modal if PDF.js/CORS fails
