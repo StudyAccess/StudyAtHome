@@ -152,8 +152,11 @@
     .center-controls .icon-btn svg { width:calc(34px * var(--uiscale,1)); height:calc(34px * var(--uiscale,1)); }
     .center-controls .play-main { width:calc(84px * var(--uiscale,1)); height:calc(84px * var(--uiscale,1)); background:rgba(255,255,255,.92); color:#111; }
     .center-controls .play-main svg { width:calc(42px * var(--uiscale,1)); height:calc(42px * var(--uiscale,1)); }
-    .playlist-panel { position:absolute; top:0; right:0; bottom:0; width:min(320px,86%); background:rgba(8,10,9,.9); backdrop-filter:blur(16px); color:#fff; display:flex; flex-direction:column; transform:translateX(170%) scale(.6); transform-origin:top right; transition:transform .3s cubic-bezier(.2,.8,.2,1); z-index:12; border-left:1px solid rgba(255,255,255,.16); }
-    .player-shell.playlist-open .playlist-panel { transform:translateX(0) scale(.6); }
+    .playlist-panel { position:absolute; top:0; right:0; bottom:0; width:min(320px,86%); height:100%; background:rgba(8,10,9,.9); backdrop-filter:blur(16px); color:#fff; display:flex; flex-direction:column; transform:translateX(170%) scaleX(.6); transform-origin:top right; transition:transform .3s cubic-bezier(.2,.8,.2,1); z-index:12; border-left:1px solid rgba(255,255,255,.16); }
+    .player-shell.playlist-open .playlist-panel { transform:translateX(0) scaleX(.6); }
+    @media (orientation:landscape) { .playlist-panel { width:min(416px,86%); } }
+    .player-shell.sa-landscape-fs .playlist-panel,
+    .player-shell.sa-landscape-css .playlist-panel { width:min(416px,86%); }
     .player-shell.playlist-open .player-shade { opacity:0; }
     .playlist-head { display:flex; align-items:center; gap:.6rem; padding:.75rem .8rem; border-bottom:1px solid rgba(255,255,255,.14); }
     .playlist-list { flex:1; overflow-y:auto; padding:.4rem; }
@@ -826,6 +829,16 @@
               <section class="setting-section">
                 <h2 class="text-lg mb-0.5">Appearance</h2><p class="text-xs muted mb-3">Choose a calm theme. Aurora adds moving multicolor glass.</p>
                 <div id="themeStrip" class="theme-strip"></div>
+                <div class="mt-4 pt-3.5 border-t hairline">
+                  <div class="flex items-center justify-between gap-3">
+                    <div><h3 class="text-sm font-bold">Automatic theme rotation</h3><p class="text-xs muted">Cycle through themes at the selected interval.</p></div>
+                    <label class="flex items-center gap-2 text-sm shrink-0"><input id="autoThemeEnabled" type="checkbox" class="w-4 h-4 accent-[var(--accent)]"><span>On</span></label>
+                  </div>
+                  <div class="grid grid-cols-2 gap-2 mt-3">
+                    <label><span class="label">Change theme every</span><input id="autoThemeInterval" type="number" class="field !min-h-10" min="1" max="1440" step="1" value="10"></label>
+                    <label><span class="label">Time unit</span><select id="autoThemeUnit" class="field !min-h-10"><option value="minutes">Minutes</option><option value="seconds">Seconds</option></select></label>
+                  </div>
+                </div>
               </section>
               <section class="setting-section">
                 <h2 class="text-lg mb-0.5">Playback defaults</h2><p class="text-xs muted mb-3">Preferences are kept in this browser.</p>
@@ -1124,9 +1137,15 @@
       gestureSpeedStep:0.05,
       defaultLoopMode:'off',
       showPortraitTime:true,
+      autoThemeEnabled:false,
+      autoThemeInterval:10,
+      autoThemeUnit:'minutes',
       securityCode:'1234'
     });
     prefs.showPortraitTime = prefs.showPortraitTime !== false;
+    prefs.autoThemeEnabled = prefs.autoThemeEnabled === true;
+    prefs.autoThemeUnit = prefs.autoThemeUnit === 'seconds' ? 'seconds' : 'minutes';
+    prefs.autoThemeInterval = Math.max(1, Math.min(prefs.autoThemeUnit === 'seconds' ? 86400 : 1440, Number(prefs.autoThemeInterval) || 10));
     if (!prefs.quality || +prefs.quality <= 0) prefs.quality = 720;
     if (!['Fit', 'Crop', 'Stretch'].includes(prefs.aspect)) prefs.aspect = 'Fit';
     prefs.uiscale ??= 1;
@@ -1628,8 +1647,8 @@
       return typeof result.data === 'string' ? result.data : JSON.stringify(result.data);
     }
     function tickClock() {
-      const now = new Date(), pad = n => String(n).padStart(2,'0');
-      $('#clockText').textContent = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+      const now = new Date();
+      $('#clockText').textContent = now.toLocaleTimeString([], { hour:'numeric', minute:'2-digit', second:'2-digit', hour12:true });
     }
     async function copyText(text) {
       try { await navigator.clipboard.writeText(text); }
@@ -1650,6 +1669,19 @@
       const colors = { light:'#f3f0e8',rose:'#faeeee',forest:'#cbe3c2',ocean:'#d5ecf0',lavender:'#d8cef0',moon:'#1e2531',dark:'#101211',aurora:'#eaf6f1' };
       $('meta[name="theme-color"]').content = colors[name];
       $$('.theme-swatch').forEach(s => s.classList.toggle('active',s.dataset.themeChoice === name));
+    }
+    let themeRotationTimer = null;
+    function scheduleThemeRotation() {
+      clearTimeout(themeRotationTimer);
+      if (!prefs.autoThemeEnabled) return;
+      const amount = Math.max(1, Math.min(prefs.autoThemeUnit === 'seconds' ? 86400 : 1440, Number(prefs.autoThemeInterval) || 10));
+      const delay = amount * (prefs.autoThemeUnit === 'seconds' ? 1000 : 60000);
+      themeRotationTimer = setTimeout(() => {
+        const current = document.body.dataset.theme;
+        const index = themes.findIndex(([key]) => key === current);
+        applyTheme(themes[(index + 1 + themes.length) % themes.length][0]);
+        scheduleThemeRotation();
+      }, delay);
     }
     function renderThemeStrip() {
       $('#themeStrip').innerHTML = themes.map(([key,label]) => `<button class="theme-swatch sw-${key}" data-theme-choice="${key}" title="${label}" aria-label="Use ${label} theme"></button>`).join('');
@@ -2567,7 +2599,14 @@
         : '<div class="empty">No videos in this folder.</div>';
       if ($('#playlistPath')) $('#playlistPath').textContent = label || [currentItem?.app,currentItem?.batch,currentItem?.subject,currentItem?.topic].filter(Boolean).join(' / ');
       refreshIcons();
-      requestAnimationFrame(() => list.querySelector('.playlist-item.active')?.scrollIntoView({block:'nearest'}));
+      requestAnimationFrame(() => {
+        const active = list.querySelector('.playlist-item.active');
+        const first = list.querySelector('.playlist-item');
+        if (!active || !first) return;
+        const activeTop = active.getBoundingClientRect().top - list.getBoundingClientRect().top + list.scrollTop;
+        const maxScroll = list.scrollHeight - list.clientHeight;
+        list.scrollTop = Math.max(0, Math.min(maxScroll, activeTop - first.offsetHeight - 8));
+      });
     }
     function openPlaylist() {
       if (!currentItem) return toast('Play a video first.','info');
@@ -3069,6 +3108,12 @@
       $('#defaultLoopMode').value = prefs.defaultLoopMode;
       $('#showPortraitTime').checked = prefs.showPortraitTime;
       $('#playerUi').classList.toggle('hide-portrait-time', !prefs.showPortraitTime);
+      $('#autoThemeEnabled').checked = prefs.autoThemeEnabled;
+      $('#autoThemeInterval').value = prefs.autoThemeInterval;
+      $('#autoThemeInterval').max = prefs.autoThemeUnit === 'seconds' ? 86400 : 1440;
+      $('#autoThemeInterval').disabled = !prefs.autoThemeEnabled;
+      $('#autoThemeUnit').value = prefs.autoThemeUnit;
+      $('#autoThemeUnit').disabled = !prefs.autoThemeEnabled;
       if ($('#saMinSpeedInput')) $('#saMinSpeedInput').value = prefs.gestureSpeedMin;
       if ($('#saMaxSpeedInput')) $('#saMaxSpeedInput').value = prefs.gestureSpeedMax;
       if ($('#saSpeedStepInput')) $('#saSpeedStepInput').value = prefs.gestureSpeedStep;
@@ -3172,7 +3217,7 @@
       });
 
       $('#themeCenter').addEventListener('click',()=>$('#themeOrbit').classList.toggle('open'));
-      document.addEventListener('click',event=>{ const choice=event.target.closest('[data-theme-choice]'); if(choice){applyTheme(choice.dataset.themeChoice);$('#themeOrbit').classList.remove('open');toast(`${themes.find(t=>t[0]===choice.dataset.themeChoice)?.[1]||'New'} theme applied.`);} if(!event.target.closest('#themeOrbit')&&!event.target.closest('#themeStrip'))$('#themeOrbit').classList.remove('open'); });
+      document.addEventListener('click',event=>{ const choice=event.target.closest('[data-theme-choice]'); if(choice){applyTheme(choice.dataset.themeChoice);scheduleThemeRotation();$('#themeOrbit').classList.remove('open');toast(`${themes.find(t=>t[0]===choice.dataset.themeChoice)?.[1]||'New'} theme applied.`);} if(!event.target.closest('#themeOrbit')&&!event.target.closest('#themeStrip'))$('#themeOrbit').classList.remove('open'); });
 
       $('#playBtn').addEventListener('click',e=>{e.stopPropagation();togglePlay();}); $('#smallPlayBtn').addEventListener('click',togglePlay);
       video.addEventListener('play',()=>{ try { video.playbackRate = activePlaybackSpeed; } catch {} updatePlayIcons(); });
@@ -3467,6 +3512,21 @@
         $('#playerUi').classList.toggle('hide-portrait-time', !prefs.showPortraitTime);
         saveState();
       });
+      const updateThemeRotation = () => {
+        prefs.autoThemeEnabled = $('#autoThemeEnabled').checked;
+        prefs.autoThemeUnit = $('#autoThemeUnit').value === 'seconds' ? 'seconds' : 'minutes';
+        const maxInterval = prefs.autoThemeUnit === 'seconds' ? 86400 : 1440;
+        prefs.autoThemeInterval = Math.max(1, Math.min(maxInterval, Number($('#autoThemeInterval').value) || 1));
+        $('#autoThemeInterval').value = prefs.autoThemeInterval;
+        $('#autoThemeInterval').max = maxInterval;
+        $('#autoThemeInterval').disabled = !prefs.autoThemeEnabled;
+        $('#autoThemeUnit').disabled = !prefs.autoThemeEnabled;
+        saveState();
+        scheduleThemeRotation();
+      };
+      $('#autoThemeEnabled').addEventListener('change',updateThemeRotation);
+      $('#autoThemeInterval').addEventListener('change',updateThemeRotation);
+      $('#autoThemeUnit').addEventListener('change',updateThemeRotation);
 
       /* ===== Gesture Speed, Base Icon Scale, Swipe Seek Sensitivity Listeners ===== */
       $('#saMinSpeedInput')?.addEventListener('change', e => {
@@ -3535,7 +3595,7 @@
     }
 
     renderThemeStrip(); applyAspect(prefs.aspect); setSpeed(prefs.speed); applyUiScale(prefs.uiscale,false); renderLoop(); populateQuality(); bindEvents(); refreshIcons();
-    tickClock(); setInterval(tickClock,1000);
+    tickClock(); setInterval(tickClock,1000); scheduleThemeRotation();
     if (prefs.activeUserId) {
       const remembered = users.find(u => u.id === prefs.activeUserId);
       if (remembered) { currentUser = remembered; openApp(); }
