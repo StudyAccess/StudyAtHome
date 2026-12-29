@@ -121,7 +121,7 @@
     .player-shade { position:absolute; inset:0; pointer-events:none; background:linear-gradient(to bottom,rgba(0,0,0,.55),transparent 28%,transparent 62%,rgba(0,0,0,.82)); opacity:1; transition:opacity .25s ease; }
     .player-ui { position:absolute; inset:0; color:white; display:flex; flex-direction:column; justify-content:space-between; padding:clamp(.55rem,1.8vw,1.1rem); transform-origin:bottom center; transition:opacity .25s ease,transform .25s ease; box-sizing:border-box; max-width:100%; overflow:hidden; }
     .player-shell.controls-off .player-ui,.player-shell.controls-off .player-shade { opacity:0; pointer-events:none; }
-    .player-top { display:flex; justify-content:space-between; align-items:flex-start; gap:.45rem .65rem; flex-wrap:wrap; max-width:100%; }
+    .player-top { display:flex; justify-content:space-between; align-items:flex-start; gap:.45rem .65rem; flex-wrap:nowrap; max-width:100%; }
     .gesture-zone {
       position:absolute;
       z-index:1;
@@ -143,7 +143,7 @@
     .player-bottom button,.player-bottom input,.player-bottom select,
     .player-bottom .speed-menu-wrap,.player-bottom .ui-wrap { pointer-events:auto; }
 
-    .player-title { flex:1 1 220px; min-width:min(100%,220px); font-size:clamp(.85rem,2vw,1.05rem); font-weight:800; text-shadow:0 1px 8px #000; overflow:hidden; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; line-clamp:2; }
+    .player-title { flex:1 1 auto; min-width:0; font-size:clamp(.85rem,2vw,1.05rem); font-weight:800; text-shadow:0 1px 8px #000; overflow:hidden; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; line-clamp:2; }
     #playerTopControls { display:flex; flex:0 0 auto; flex-wrap:nowrap; align-items:center; gap:.35rem; }
     #playerTopControls #aspectBtn { min-height:32.4px !important; height:32.4px; padding-inline:.675rem !important; font-size:.675rem !important; }
     .dark-control { background:rgba(8,10,9,.56); border:1px solid rgba(255,255,255,.2); color:#fff; backdrop-filter:blur(12px); }
